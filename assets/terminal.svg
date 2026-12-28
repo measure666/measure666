@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="300" viewBox="0 0 960 300">
+  <defs>
+    <style>
+      @keyframes bounce { to { transform: translateY(-3px) } }
+      @media (prefers-reduced-motion: no-preference) {
+        image { animation: bounce .12s steps(2) infinite alternate }
+      }
+    </style>
+    <clipPath id="window"><rect width="960" height="300" rx="16"/></clipPath>
+    <filter id="bird" color-interpolation-filters="sRGB">
+      <feColorMatrix values="1 0 0 0 .16
+                             0 1 0 0 .16
+                             0 0 1 0 .16
+                             0 0 -5 5 0" result="original"/>
+      <!-- Keep the silhouette fixed by adding the stroke on the inside. -->
+      <feMorphology in="original" operator="erode" radius="2" result="inner"/>
+      <feFlood flood-color="#383838" flood-opacity=".48" result="ink"/>
+      <feComposite in="ink" in2="inner" operator="out" result="rim"/>
+      <feComposite in="rim" in2="original" operator="atop"/>
+    </filter>
+  </defs>
+  <g clip-path="url(#window)">
+    <rect width="960" height="300" fill="#000"/>
+    <rect width="960" height="42" fill="#181818"/>
+    <circle cx="25" cy="21" r="6" fill="#ff605c"/>
+    <circle cx="46" cy="21" r="6" fill="#ffbd44"/>
+    <circle cx="67" cy="21" r="6" fill="#00ca4e"/>
+    <image x="380" y="79" width="192" height="192" style="image-rendering:pixelated" filter="url(#bird)"
+           xlink:href="data:image/gif;base64,R0lGODlhMAAwAPMPAEtLS1hYWGlpaXh4eIeHh5iYmKmpqb29vcLCwtfX1+fn5////y4uLhgYGDc3NwAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQEAwD/ACwAAAAAMAAwAAAE/3DJSau9OOvNu/9gKI5kaZ7opRzFMAjCQBypphQwYRxIfxyDAKFmeRV+v54P2SJSEoEdcko1ABROiQIgpXoPAWwW8C0bAlnC0esYfAcGIhQx7RUe5KQSga4JeHU9XTx7AwgpCAJLeouESgcCKQGEgY17dIoniY2OdJWeAyeTZaRUfSQJf6WrQAklcKyrBqEko7GlpyEKAZefn56tIwiGe75IvT8FcSIFBciMwJ3RQyI6z52/U7QhbrestAbUHd3euAUBAuIcql865QY7Oh/sVEF55WBiHX/FyQ79xx7VOQAAhDWAvARCi9Yj0wcgzwQ4swSQBwF1HBIMcDCxETqKCklZFHxIK0DHgSAXEbgCItcLfEjO5PKwTQIfAYNKzQIwwBUIBAwiWUhAQIAQM0EMkVghNAMQGFBhKM1CtarVq1izat3KtavXqxEAACH5BAUDAAwALAUAHAASAAsAAAQykMlJKzvHaiNw1pQBBBhoDUBpVkWKLDAiEALIEQcyFPAqIQ1Dz8dQJBJDIgO2UEqYyggAIfkEBQMADQAsBAAdABMACAAABDCwyUnpOTXXi6Ux2mQI15QAwUAYR0EJTFFKybIoSBFUgZAWA5swJCoYhAuiZqikRAAAIfkEBQMADwAsBAAcABQACgAABDRwrUPKuzjri5zdYJYMIShJiJBoCLKd5wBk7fHCi8EefBkSgcCgoPM9Cg6GcdPwLDMK2yYCACH5BAUDAA0ALAYAGAARABEAAAREcMnUqr04AYJ7TQXgjc1AXtJSnFYqsO0yKHC1JIJZNwmz2yLPoXY4GBy6UdEYJGkCBgLnJKk4mjDDagdgIFLg8KQgiQAAIfkEBQMADwAsBgAYABEAEQAABEBwyfWqvXjiXTX/1HcdRBGKFeKY6JUMUmshQkLI1gDgluF8BRwhEBgERQUH43BoIRorZkvRfAgCvEeMN+l6v5MIACH5BAUDAA0ALAQAHAAUAAoAAAQ0cEnZqr24zswx7ZlhTJ9lCFkCBANhHMUlMDGWSApSBFggsKDO4WAovIKV4QGZ8RmYl9IlAgAh+QQFAwAMACwEAB0AEwAIAAAEMJDJSakRNVcDwlyLNiHIAHxguhwUeRSnlCICgbXHcRFrWYiTHGKBaBiAGkUigaxEAAA7"/>
+    <rect x=".5" y=".5" width="959" height="299" rx="15.5" fill="none" stroke="#303030"/>
+  </g>
+</svg>
