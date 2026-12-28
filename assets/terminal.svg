@@ -2,16 +2,24 @@
   <defs>
     <style>
       @keyframes bounce { to { transform: translateY(-3px) } }
+      /* The original GIF cycles through five poses in eight 30 ms frames. */
+      @keyframes stride {
+        0%, 100%     { transform: translateX(0) }
+        12.5%, 87.5% { transform: translateX(-48px) }
+        25%, 75%     { transform: translateX(-96px) }
+        37.5%, 62.5% { transform: translateX(-144px) }
+        50%          { transform: translateX(-192px) }
+      }
       @keyframes blink { 50% { opacity: 0 } }
       /* The dot and bird follow the same spectrum in both directions. */
       @keyframes rainbow {
-        0%, 1%   { flood-color: #ff5555; fill: #ff5555 }
-        16.6667% { flood-color: #ff993d; fill: #ff993d }
-        33.3333% { flood-color: #ffdf47; fill: #ffdf47 }
-        50%      { flood-color: #57e77e; fill: #57e77e }
-        66.6667% { flood-color: #38e5e8; fill: #38e5e8 }
-        83.3333% { flood-color: #538cff; fill: #538cff }
-        99%, 100% { flood-color: #b378ff; fill: #b378ff }
+        0%, 1%   { color: #ff5555 }
+        16.6667% { color: #ff993d }
+        33.3333% { color: #ffdf47 }
+        50%      { color: #57e77e }
+        66.6667% { color: #38e5e8 }
+        83.3333% { color: #538cff }
+        99%, 100% { color: #b378ff }
       }
       /* Keep the outer edge against the wall while the dot compresses. */
       @keyframes travel {
@@ -32,9 +40,13 @@
         0%, 100% { opacity: .48 }
         4%, 99% { opacity: .22 }
       }
-      .tint { flood-color: #ff5555; fill: #ff5555 }
+      .tint { color: #ff5555; fill: currentColor }
+      .far, .near { fill: none; stroke-width: 1.08 }
+      .far { stroke: currentColor; stroke-opacity: .76 }
+      .near { stroke: #000; stroke-opacity: .62 }
       @media (prefers-reduced-motion: no-preference) {
-        image { animation: bounce .12s steps(2) infinite alternate }
+        .bird { animation: bounce .12s steps(2) infinite alternate }
+        .stride { animation: stride .24s step-end infinite }
         .cursor { animation: blink 1s step-end infinite }
         :root { --travel-time: 6s }
         .tint { animation: rainbow var(--travel-time) linear -.32s infinite alternate }
@@ -44,19 +56,52 @@
       }
     </style>
     <clipPath id="window"><rect width="960" height="300" rx="16"/></clipPath>
-    <filter id="bird" color-interpolation-filters="sRGB">
-      <feColorMatrix values="1 0 0 0 .16
-                             0 1 0 0 .16
-                             0 0 1 0 .16
-                             0 0 -5 5 0" result="original"/>
-      <!-- Keep the silhouette fixed by adding the stroke on the inside. -->
-      <feMorphology in="original" operator="erode" radius="2" result="inner"/>
-      <feFlood flood-color="#383838" flood-opacity=".48" result="ink"/>
-      <feComposite in="ink" in2="inner" operator="out" result="rim"/>
-      <feComposite in="rim" in2="original" operator="atop" result="shaded"/>
-      <feFlood class="tint" result="color"/>
-      <feComposite in="shaded" in2="color" operator="arithmetic" k1="1.1"/>
-    </filter>
+    <!-- Vector contours in the original 48 x 48 coordinate system. -->
+    <clipPath id="frame"><rect width="48" height="48"/></clipPath>
+    <g id="body">
+      <path d="M16.85 8.04
+               C20.15 6.55 24.2 6 27.65 6.95
+               C33.15 8.46 36.7 15.5 38.25 20.85
+               Q39.27 24.37 39.5 27.38
+               C39.54 27.96 39.84 28.13 40.4 27.89
+               L41.7 27.33
+               C42.72 26.89 43.29 27.49 42.91 28.6
+               C41.19 33.62 36.1 37.89 28.9 38.45
+               C21.6 39.05 15.4 37.55 12.65 33.45
+               C11.8 32.2 11.45 30.25 11.45 28.45
+               C11.45 22.3 13.72 16.71 17.51 11.68
+               C17.82 11.27 17.79 10.89 17.43 10.54
+               L16.5 9.65
+               C15.79 8.97 15.95 8.45 16.85 8.04 Z"
+            stroke="#000" stroke-opacity=".44" stroke-width="1.05"/>
+      <ellipse cx="25.85" cy="13.22" rx=".94" ry="1.05" fill="#000" fill-opacity=".88"/>
+    </g>
+    <g id="step0">
+      <path d="M12.85 33.1Q9.18 33.51 9.55 37.85Q9.62 38.38 8.25 37.55" class="far"/>
+      <use xlink:href="#body"/>
+      <path d="M23.1 33.65Q20.95 32.9 21.5 29.25M20.55 29.85Q21.3 28.6 22.45 29.5" class="near"/>
+    </g>
+    <g id="step1">
+      <path d="M13.25 33Q8.78 32.95 6.78 35Q6.2 35.6 6.35 34.25" class="far"/>
+      <use xlink:href="#body"/>
+      <path d="M22.95 33.7Q18.72 33.89 19.18 30.12Q19.3 29.35 18.1 30.7" class="near"/>
+    </g>
+    <g id="step2">
+      <path d="M13.1 33.2Q9.25 33.2 5.48 32.15Q4.67 31.92 6.1 31.65" class="far"/>
+      <use xlink:href="#body"/>
+      <path d="M22.95 33.7Q18.48 34.47 17.36 32.24Q16.98 31.5 16.6 32.95" class="near"/>
+    </g>
+    <g id="step3">
+      <path d="M13.25 33Q9.52 32.77 7.91 29.45Q7.55 28.7 8.85 29.05" class="far"/>
+      <use xlink:href="#body"/>
+      <path d="M22.95 33.7Q19.46 34.06 17.02 36.14Q16.45 36.63 16.6 35.25" class="near"/>
+    </g>
+    <g id="step4">
+      <path d="M13.2 33Q8.85 31.7 9.67 25.7M8.35 26.65Q9.42 25.02 10.75 25.75" class="far"/>
+      <use xlink:href="#body"/>
+      <path d="M22.95 33.7Q19.15 34.6 19.6 37.75" class="near"/>
+      <path d="M19.6 37.7Q19.86 38.82 20.29 39.58Q20.72 40.35 19.15 39.5" class="far"/>
+    </g>
     <linearGradient id="spectrum">
       <stop stop-color="#ff5555"/>
       <stop offset="16.6667%" stop-color="#ff993d"/>
@@ -77,8 +122,18 @@
     <circle cx="46" cy="21" r="6" fill="#ffbd44"/>
     <circle cx="67" cy="21" r="6" fill="#00ca4e"/>
     <text x="22" y="82" fill="#f2f2f2" font-family="Consolas, Menlo, 'Liberation Mono', monospace" font-size="26"><tspan fill="#67e89a">&gt;</tspan> This is measure666! :)<tspan class="cursor">_</tspan></text>
-    <image x="380" y="79" width="192" height="192" style="image-rendering:pixelated" filter="url(#bird)"
-           xlink:href="data:image/gif;base64,R0lGODlhMAAwAPMPAEtLS1hYWGlpaXh4eIeHh5iYmKmpqb29vcLCwtfX1+fn5////y4uLhgYGDc3NwAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQEAwD/ACwAAAAAMAAwAAAE/3DJSau9OOvNu/9gKI5kaZ7opRzFMAjCQBypphQwYRxIfxyDAKFmeRV+v54P2SJSEoEdcko1ABROiQIgpXoPAWwW8C0bAlnC0esYfAcGIhQx7RUe5KQSga4JeHU9XTx7AwgpCAJLeouESgcCKQGEgY17dIoniY2OdJWeAyeTZaRUfSQJf6WrQAklcKyrBqEko7GlpyEKAZefn56tIwiGe75IvT8FcSIFBciMwJ3RQyI6z52/U7QhbrestAbUHd3euAUBAuIcql865QY7Oh/sVEF55WBiHX/FyQ79xx7VOQAAhDWAvARCi9Yj0wcgzwQ4swSQBwF1HBIMcDCxETqKCklZFHxIK0DHgSAXEbgCItcLfEjO5PKwTQIfAYNKzQIwwBUIBAwiWUhAQIAQM0EMkVghNAMQGFBhKM1CtarVq1izat3KtavXqxEAACH5BAUDAAwALAUAHAASAAsAAAQykMlJKzvHaiNw1pQBBBhoDUBpVkWKLDAiEALIEQcyFPAqIQ1Dz8dQJBJDIgO2UEqYyggAIfkEBQMADQAsBAAdABMACAAABDCwyUnpOTXXi6Ux2mQI15QAwUAYR0EJTFFKybIoSBFUgZAWA5swJCoYhAuiZqikRAAAIfkEBQMADwAsBAAcABQACgAABDRwrUPKuzjri5zdYJYMIShJiJBoCLKd5wBk7fHCi8EefBkSgcCgoPM9Cg6GcdPwLDMK2yYCACH5BAUDAA0ALAYAGAARABEAAAREcMnUqr04AYJ7TQXgjc1AXtJSnFYqsO0yKHC1JIJZNwmz2yLPoXY4GBy6UdEYJGkCBgLnJKk4mjDDagdgIFLg8KQgiQAAIfkEBQMADwAsBgAYABEAEQAABEBwyfWqvXjiXTX/1HcdRBGKFeKY6JUMUmshQkLI1gDgluF8BRwhEBgERQUH43BoIRorZkvRfAgCvEeMN+l6v5MIACH5BAUDAA0ALAQAHAAUAAoAAAQ0cEnZqr24zswx7ZlhTJ9lCFkCBANhHMUlMDGWSApSBFggsKDO4WAovIKV4QGZ8RmYl9IlAgAh+QQFAwAMACwEAB0AEwAIAAAEMJDJSakRNVcDwlyLNiHIAHxguhwUeRSnlCICgbXHcRFrWYiTHGKBaBiAGkUigaxEAAA7"/>
+    <g class="bird">
+      <g transform="translate(380 79) scale(4)" class="tint" clip-path="url(#frame)"
+         stroke-linecap="round" stroke-linejoin="round">
+        <g class="stride">
+          <use xlink:href="#step0"/>
+          <use xlink:href="#step1" x="48"/>
+          <use xlink:href="#step2" x="96"/>
+          <use xlink:href="#step3" x="144"/>
+          <use xlink:href="#step4" x="192"/>
+        </g>
+      </g>
+    </g>
     <rect x=".5" y=".5" width="959" height="299" rx="15.5" fill="none" stroke="#303030"/>
   </g>
   <rect x="9" y="321" width="942" height="10" rx="5" fill="#888" opacity=".18"/>
