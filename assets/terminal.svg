@@ -1,9 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="300" viewBox="0 0 960 300">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="342" viewBox="0 0 960 342">
   <defs>
     <style>
       @keyframes bounce { to { transform: translateY(-3px) } }
+      @keyframes blink { 50% { opacity: 0 } }
+      /* The dot and bird follow the same spectrum in both directions. */
+      @keyframes rainbow {
+        0%, 1%   { flood-color: #ff5555; fill: #ff5555 }
+        16.6667% { flood-color: #ff993d; fill: #ff993d }
+        33.3333% { flood-color: #ffdf47; fill: #ffdf47 }
+        50%      { flood-color: #57e77e; fill: #57e77e }
+        66.6667% { flood-color: #38e5e8; fill: #38e5e8 }
+        83.3333% { flood-color: #538cff; fill: #538cff }
+        99%, 100% { flood-color: #b378ff; fill: #b378ff }
+      }
+      /* Keep the outer edge against the wall while the dot compresses. */
+      @keyframes travel {
+        0%   { transform: translateX(-3.7px); animation-timing-function: ease-in }
+        1%   { transform: translateX(0); animation-timing-function: cubic-bezier(.2,.29,.6,.6) }
+        16.6667% { transform: translateX(155.33px) }
+        83.3333% { transform: translateX(776.67px); animation-timing-function: cubic-bezier(.4,.4,.8,.71) }
+        99%  { transform: translateX(932px); animation-timing-function: ease-out }
+        100% { transform: translateX(935.7px) }
+      }
+      @keyframes impact {
+        0%, 100% { transform: scale(.6, 1.46) }
+        1.6% { transform: scale(1.32, .79) }
+        3%   { transform: scale(.93, 1.07) }
+        4.5%, 99% { transform: scale(1) }
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: .48 }
+        4%, 99% { opacity: .22 }
+      }
+      .tint { flood-color: #ff5555; fill: #ff5555 }
       @media (prefers-reduced-motion: no-preference) {
         image { animation: bounce .12s steps(2) infinite alternate }
+        .cursor { animation: blink 1s step-end infinite }
+        :root { --travel-time: 6s }
+        .tint { animation: rainbow var(--travel-time) linear -.32s infinite alternate }
+        .slider { animation: travel var(--travel-time) linear -.32s infinite alternate }
+        .dot { animation: impact var(--travel-time) ease-in-out -.32s infinite }
+        .halo { animation: pulse var(--travel-time) ease-out -.32s infinite }
       }
     </style>
     <clipPath id="window"><rect width="960" height="300" rx="16"/></clipPath>
@@ -16,8 +53,22 @@
       <feMorphology in="original" operator="erode" radius="2" result="inner"/>
       <feFlood flood-color="#383838" flood-opacity=".48" result="ink"/>
       <feComposite in="ink" in2="inner" operator="out" result="rim"/>
-      <feComposite in="rim" in2="original" operator="atop"/>
+      <feComposite in="rim" in2="original" operator="atop" result="shaded"/>
+      <feFlood class="tint" result="color"/>
+      <feComposite in="shaded" in2="color" operator="arithmetic" k1="1.1"/>
     </filter>
+    <linearGradient id="spectrum">
+      <stop stop-color="#ff5555"/>
+      <stop offset="16.6667%" stop-color="#ff993d"/>
+      <stop offset="33.3333%" stop-color="#ffdf47"/>
+      <stop offset="50%" stop-color="#57e77e"/>
+      <stop offset="66.6667%" stop-color="#38e5e8"/>
+      <stop offset="83.3333%" stop-color="#538cff"/>
+      <stop offset="100%" stop-color="#b378ff"/>
+    </linearGradient>
+    <clipPath id="filled">
+      <rect class="slider" x="-924" y="317" width="938" height="18"/>
+    </clipPath>
   </defs>
   <g clip-path="url(#window)">
     <rect width="960" height="300" fill="#000"/>
@@ -25,8 +76,22 @@
     <circle cx="25" cy="21" r="6" fill="#ff605c"/>
     <circle cx="46" cy="21" r="6" fill="#ffbd44"/>
     <circle cx="67" cy="21" r="6" fill="#00ca4e"/>
+    <text x="22" y="82" fill="#f2f2f2" font-family="Consolas, Menlo, 'Liberation Mono', monospace" font-size="26"><tspan fill="#67e89a">&gt;</tspan> This is measure666! :)<tspan class="cursor">_</tspan></text>
     <image x="380" y="79" width="192" height="192" style="image-rendering:pixelated" filter="url(#bird)"
            xlink:href="data:image/gif;base64,R0lGODlhMAAwAPMPAEtLS1hYWGlpaXh4eIeHh5iYmKmpqb29vcLCwtfX1+fn5////y4uLhgYGDc3NwAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQEAwD/ACwAAAAAMAAwAAAE/3DJSau9OOvNu/9gKI5kaZ7opRzFMAjCQBypphQwYRxIfxyDAKFmeRV+v54P2SJSEoEdcko1ABROiQIgpXoPAWwW8C0bAlnC0esYfAcGIhQx7RUe5KQSga4JeHU9XTx7AwgpCAJLeouESgcCKQGEgY17dIoniY2OdJWeAyeTZaRUfSQJf6WrQAklcKyrBqEko7GlpyEKAZefn56tIwiGe75IvT8FcSIFBciMwJ3RQyI6z52/U7QhbrestAbUHd3euAUBAuIcql865QY7Oh/sVEF55WBiHX/FyQ79xx7VOQAAhDWAvARCi9Yj0wcgzwQ4swSQBwF1HBIMcDCxETqKCklZFHxIK0DHgSAXEbgCItcLfEjO5PKwTQIfAYNKzQIwwBUIBAwiWUhAQIAQM0EMkVghNAMQGFBhKM1CtarVq1izat3KtavXqxEAACH5BAUDAAwALAUAHAASAAsAAAQykMlJKzvHaiNw1pQBBBhoDUBpVkWKLDAiEALIEQcyFPAqIQ1Dz8dQJBJDIgO2UEqYyggAIfkEBQMADQAsBAAdABMACAAABDCwyUnpOTXXi6Ux2mQI15QAwUAYR0EJTFFKybIoSBFUgZAWA5swJCoYhAuiZqikRAAAIfkEBQMADwAsBAAcABQACgAABDRwrUPKuzjri5zdYJYMIShJiJBoCLKd5wBk7fHCi8EefBkSgcCgoPM9Cg6GcdPwLDMK2yYCACH5BAUDAA0ALAYAGAARABEAAAREcMnUqr04AYJ7TQXgjc1AXtJSnFYqsO0yKHC1JIJZNwmz2yLPoXY4GBy6UdEYJGkCBgLnJKk4mjDDagdgIFLg8KQgiQAAIfkEBQMADwAsBgAYABEAEQAABEBwyfWqvXjiXTX/1HcdRBGKFeKY6JUMUmshQkLI1gDgluF8BRwhEBgERQUH43BoIRorZkvRfAgCvEeMN+l6v5MIACH5BAUDAA0ALAQAHAAUAAoAAAQ0cEnZqr24zswx7ZlhTJ9lCFkCBANhHMUlMDGWSApSBFggsKDO4WAovIKV4QGZ8RmYl9IlAgAh+QQFAwAMACwEAB0AEwAIAAAEMJDJSakRNVcDwlyLNiHIAHxguhwUeRSnlCICgbXHcRFrWYiTHGKBaBiAGkUigaxEAAA7"/>
     <rect x=".5" y=".5" width="959" height="299" rx="15.5" fill="none" stroke="#303030"/>
+  </g>
+  <rect x="9" y="321" width="942" height="10" rx="5" fill="#888" opacity=".18"/>
+  <rect x="9" y="321" width="942" height="10" rx="5" fill="url(#spectrum)" opacity=".3"/>
+  <rect x="9" y="321" width="942" height="10" rx="5" fill="url(#spectrum)" clip-path="url(#filled)"/>
+  <g class="slider">
+    <g transform="translate(14 326)">
+      <g class="halo" opacity=".22">
+        <circle class="tint" r="14"/>
+      </g>
+      <g class="dot">
+        <circle class="tint" r="8" stroke="white" stroke-width="2.5"/>
+      </g>
+    </g>
   </g>
 </svg>
